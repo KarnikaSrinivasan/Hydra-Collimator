@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HYDRA COLLIMATOR | Project G0691</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated Space Background Canvas (shared behind menu & HUD) -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- ==================== MAIN MENU ==================== -->
+  <section id="main-menu" class="screen active" aria-label="Main Menu">
+    <div class="menu-container glass-panel">
+      <div class="badge-row">
+        <span class="mission-id">PROJECT G0691</span>
+        <span class="genre-tag">2D SPACE PUZZLE &amp; STRATEGY</span>
+      </div>
+
+      <h1 class="game-title">
+        <span class="title-glow">HYDRA</span>
+        <span class="title-sub">COLLIMATOR</span>
+      </h1>
+
+      <p class="menu-tagline">
+        Guide narrow particle beams through braided delta aqueducts, align parallel rays into target apertures, master silted floodgate locks, and balance competing output chutes.
+      </p>
+
+      <div class="menu-actions">
+        <button id="btn-play" class="btn btn-primary">
+          <span class="btn-icon">&#9654;</span> PLAY GAME
+        </button>
+        <button id="btn-level-select" class="btn btn-secondary">
+          <span class="btn-icon">&#9783;</span> LEVEL SELECTION
+        </button>
+        <button id="btn-how-to-play" class="btn btn-secondary">
+          <span class="btn-icon">&#9432;</span> HOW TO PLAY
+        </button>
+        <button id="btn-sound-menu" class="btn btn-toggle">
+          <span class="btn-icon">&#9835;</span> SOUND: <span id="sound-menu-label">ON</span>
+        </button>
+      </div>
+
+      <!-- Quick Instructions Preview Panel on Main Menu -->
+      <div class="quick-instructions">
+        <div class="qi-header">CONTROLS &amp; BRIEFING</div>
+        <div class="qi-grid">
+          <div><kbd>W A S D</kbd> / <kbd>Arrows</kbd> Move Collimator</div>
+          <div><kbd>E</kbd> Rotate / Interact</div>
+          <div><kbd>SPACE</kbd> Toggle Beam Source</div>
+          <div><kbd>Click</kbd> Select / Rotate / Switch</div>
+          <div><kbd>Drag</kbd> Reposition Movable Unit</div>
+          <div><kbd>P</kbd> Pause &nbsp;|&nbsp; <kbd>R</kbd> Restart &nbsp;|&nbsp; <kbd>ESC</kbd> Menu</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LEVEL SELECTION MODAL ==================== -->
+  <section id="level-select-screen" class="screen hidden" aria-label="Level Selection">
+    <div class="modal-panel glass-panel">
+      <div class="modal-header">
+        <h2>SELECT AQUEDUCT SECTOR</h2>
+        <button id="btn-close-levels" class="btn btn-small btn-ghost">&larr; BACK</button>
+      </div>
+
+      <div class="level-cards">
+        <div class="level-card" data-level="1" id="level-card-1">
+          <div class="level-badge easy">LEVEL 1 &bull; EASY</div>
+          <h3>The Beginner Aqueduct</h3>
+          <p>Learn beam collimation, single-source routing, target aperture alignment, and dual-chute balancing. Unlimited time.</p>
+          <div class="level-meta">
+            <span>Timer: &infin;</span>
+            <span>Sources: 1</span>
+            <span id="status-level-1" class="lock-status unlocked">UNLOCKED</span>
+          </div>
+          <button class="btn btn-primary btn-start-level" data-level="1">LAUNCH SECTOR 1</button>
+        </div>
+
+        <div class="level-card locked" data-level="2" id="level-card-2">
+          <div class="level-badge medium">LEVEL 2 &bull; MEDIUM</div>
+          <h3>The Braided Delta Aqueduct</h3>
+          <p>Manage 3 beam sources, braided canals, moving bulkhead obstacles, periodic silted floodgates, and limited energy.</p>
+          <div class="level-meta">
+            <span>Timer: 05:00</span>
+            <span>Sources: 3</span>
+            <span id="status-level-2" class="lock-status locked">&#128274; LOCKED</span>
+          </div>
+          <button class="btn btn-primary btn-start-level" data-level="2" disabled>LOCKED</button>
+        </div>
+
+        <div class="level-card locked" data-level="3" id="level-card-3">
+          <div class="level-badge hard">LEVEL 3 &bull; HARD</div>
+          <h3>The Hydra Core &ndash; Final Challenge</h3>
+          <p>Coordinate 4 sources across shifting canal geometry, rapid silted locks, crossover braiding, and power the Hydra Core.</p>
+          <div class="level-meta">
+            <span>Timer: 04:00</span>
+            <span>Sources: 4</span>
+            <span id="status-level-3" class="lock-status locked">&#128274; LOCKED</span>
+          </div>
+          <button class="btn btn-primary btn-start-level" data-level="3" disabled>LOCKED</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== HOW TO PLAY MODAL ==================== -->
+  <section id="how-to-play-screen" class="screen hidden" aria-label="How to Play">
+    <div class="modal-panel glass-panel instructions-modal">
+      <div class="modal-header">
+        <h2>HOW TO PLAY &ndash; HYDRA COLLIMATOR</h2>
+        <button id="btn-close-howto" class="btn btn-small btn-ghost">&larr; BACK</button>
+      </div>
+
+      <div class="howto-grid">
+        <div class="howto-block">
+          <h4>1. Particle Beams &amp; Collimation</h4>
+          <p>Raw emitters fire diverging rays that <strong>cannot</strong> lock target apertures. Route beams through <strong>Collimators</strong> to compress them into tight, parallel rays and redirect them down aqueduct canals.</p>
+        </div>
+        <div class="howto-block">
+          <h4>2. Manual Controls</h4>
+          <ul>
+            <li><strong>Click</strong> a collimator, source, or switch to select it.</li>
+            <li><strong>Click again</strong> (without dragging) to rotate a collimator 45&deg; or toggle a switch/beam.</li>
+            <li><strong>Drag</strong> cyan-ringed movable collimators to new positions, or move them with <kbd>W A S D</kbd> / <kbd>Arrows</kbd>.</li>
+            <li>Press <kbd>E</kbd> to rotate/interact with the selected component; press <kbd>SPACE</kbd> to toggle the selected beam source.</li>
+          </ul>
+        </div>
+        <div class="howto-block">
+          <h4>3. Output Chute Balancing</h4>
+          <p>Aligned apertures feed <strong>Chute A</strong> and <strong>Chute B</strong>. Both chutes must meet the required throughput and remain <strong>BALANCED (50% / 50%)</strong> using diverter valves or braided routing.</p>
+        </div>
+        <div class="howto-block">
+          <h4>4. Silted Floodgates &amp; Energy</h4>
+          <p>Closed floodgates block beams. Click their control switches (or press <kbd>E</kbd>) to open manual gates or purge periodic auto-silting locks. Watch your <strong>Energy Supply</strong> on Medium &amp; Hard sectors!</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-howto-play-now" class="btn btn-primary">START MISSION</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GAMEPLAY SCREEN ==================== -->
+  <section id="game-screen" class="screen hidden" aria-label="Gameplay">
+    <!-- Top HUD Bar -->
+    <header class="hud-top glass-panel">
+      <div class="hud-group hud-level">
+        <div class="hud-label">SECTOR</div>
+        <div class="hud-value" id="hud-level-name">LEVEL 1 &ndash; THE BEGINNER AQUEDUCT</div>
+        <span class="diff-pill easy" id="hud-difficulty">EASY</span>
+      </div>
+
+      <div class="hud-group hud-stats">
+        <div class="stat-box">
+          <span class="hud-label">BEAMS ACTIVE</span>
+          <span class="hud-value cyan" id="hud-beams-status">0 / 1</span>
+        </div>
+        <div class="stat-box">
+          <span class="hud-label">APERTURES ALIGNED</span>
+          <span class="hud-value cyan" id="hud-apertures-status">0 / 1</span>
+        </div>
+        <div class="stat-box">
+          <span class="hud-label">ENERGY SUPPLY</span>
+          <div class="energy-wrap">
+            <div class="energy-bar-bg"><div id="hud-energy-bar" class="energy-bar-fill"></div></div>
+            <span class="hud-value" id="hud-energy-text">100 / 100</span>
+          </div>
+        </div>
+        <div class="stat-box">
+          <span class="hud-label">TIMER</span>
+          <span class="hud-value timer" id="hud-timer">&infin;</span>
+        </div>
+        <div class="stat-box">
+          <span class="hud-label">SCORE</span>
+          <span class="hud-value gold" id="hud-score">0</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-buttons">
+        <button id="btn-sound-hud" class="btn btn-small btn-toggle" title="Toggle Sound">SOUND: ON</button>
+        <button id="btn-pause" class="btn btn-small btn-secondary" title="Pause (P)">PAUSE (P)</button>
+        <button id="btn-restart" class="btn btn-small btn-secondary" title="Restart (R)">RESTART (R)</button>
+        <button id="btn-menu" class="btn btn-small btn-ghost" title="Main Menu (ESC)">MENU (ESC)</button>
+      </div>
+    </header>
+
+    <!-- Main Playfield + Side Telemetry -->
+    <div class="play-area">
+      <div class="canvas-wrapper glass-panel">
+        <canvas id="game-canvas" width="1120" height="660"></canvas>
+        <div id="canal-phase-banner" class="canal-phase-banner hidden">
+          CANAL GEOMETRY: <span id="canal-phase-text">ALPHA</span> &bull; SHIFT IN <span id="canal-phase-timer">20s</span>
+        </div>
+      </div>
+
+      <aside class="hud-side glass-panel">
+        <!-- Selected Component Inspector -->
+        <div class="side-section">
+          <div class="side-title">SELECTED COMPONENT</div>
+          <div id="selected-info" class="selected-card">
+            <div class="sel-name" id="sel-name">None Selected</div>
+            <div class="sel-meta" id="sel-meta">Click any collimator, beam emitter, or switch to inspect &amp; control.</div>
+            <div class="sel-actions" id="sel-actions">
+              <button id="btn-sel-rotate" class="btn btn-tiny btn-secondary" disabled>ROTATE / TOGGLE (E)</button>
+              <button id="btn-sel-beam" class="btn btn-tiny btn-primary" disabled>BEAM ON/OFF (SPACE)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Output Chute Balancing -->
+        <div class="side-section">
+          <div class="side-title">OUTPUT CHUTE BALANCING</div>
+          <div class="chute-panel">
+            <div class="chute-row">
+              <div class="chute-label">CHUTE A</div>
+              <div class="chute-bar-bg"><div id="chute-a-bar" class="chute-bar-fill chute-a"></div></div>
+              <div class="chute-val" id="chute-a-val">0 U/s</div>
+            </div>
+            <div class="chute-row">
+              <div class="chute-label">CHUTE B</div>
+              <div class="chute-bar-bg"><div id="chute-b-bar" class="chute-bar-fill chute-b"></div></div>
+              <div class="chute-val" id="chute-b-val">0 U/s</div>
+            </div>
+            <div class="balance-meta">
+              <span>Target: <strong id="chute-target-text">50% / 50%</strong></span>
+              <span id="chute-balance-badge" class="balance-badge idle">NO FLOW</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mission Objectives -->
+        <div class="side-section objectives-section">
+          <div class="side-title">MISSION OBJECTIVES</div>
+          <ul id="objectives-list" class="objectives-list"></ul>
+        </div>
+
+        <!-- On-Screen Controls Reference -->
+        <div class="side-section controls-section">
+          <div class="side-title">CONTROLS</div>
+          <div class="controls-compact">
+            <div><kbd>WASD</kbd>/<kbd>Arrows</kbd> Move</div>
+            <div><kbd>E</kbd> Rotate / Interact</div>
+            <div><kbd>SPACE</kbd> Toggle Beam</div>
+            <div><kbd>Click</kbd> Select / Rotate / Switch</div>
+            <div><kbd>Drag</kbd> Move Unit</div>
+            <div><kbd>R</kbd> Restart &bull; <kbd>P</kbd> Pause &bull; <kbd>ESC</kbd> Menu</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ==================== OVERLAYS (PAUSE / WIN / GAMEOVER) ==================== -->
+    <div id="overlay-pause" class="game-overlay hidden">
+      <div class="overlay-card glass-panel">
+        <h2>SIMULATION PAUSED</h2>
+        <p>Aqueduct particle flow suspended.</p>
+        <div class="overlay-buttons">
+          <button id="btn-resume" class="btn btn-primary">RESUME (P)</button>
+          <button id="btn-pause-restart" class="btn btn-secondary">RESTART LEVEL (R)</button>
+          <button id="btn-pause-menu" class="btn btn-ghost">MAIN MENU (ESC)</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="overlay-level-complete" class="game-overlay hidden">
+      <div class="overlay-card glass-panel victory-card">
+        <div class="victory-tag">SECTOR STABILIZED</div>
+        <h2 id="complete-title">LEVEL 1 COMPLETED!</h2>
+        <p id="complete-subtitle">Level 2 &ndash; The Braided Delta Aqueduct is now unlocked.</p>
+        <div class="victory-stats">
+          <div><span>Level Score</span><strong id="complete-score">0</strong></div>
+          <div><span>Completion Time</span><strong id="complete-time">00:00</strong></div>
+          <div><span>Chute Balance</span><strong id="complete-balance">50% / 50%</strong></div>
+        </div>
+        <div class="overlay-buttons">
+          <button id="btn-next-level" class="btn btn-primary">NEXT LEVEL &rarr;</button>
+          <button id="btn-complete-replay" class="btn btn-secondary">REPLAY LEVEL</button>
+          <button id="btn-complete-menu" class="btn btn-ghost">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="overlay-mission-complete" class="game-overlay hidden">
+      <div class="overlay-card glass-panel victory-card final-victory">
+        <div class="victory-tag">HYDRA CORE ACTIVATED</div>
+        <h2>HYDRA COLLIMATOR &ndash; MISSION COMPLETED!</h2>
+        <p>All three braided delta aqueduct sectors have been aligned and balanced.</p>
+        <div class="completed-levels-checklist">
+          <span>&#10004; Level 1 &ndash; Easy</span>
+          <span>&#10004; Level 2 &ndash; Medium</span>
+          <span>&#10004; Level 3 &ndash; Hard</span>
+        </div>
+        <div class="victory-stats">
+          <div><span>Total Score</span><strong id="final-total-score">0</strong></div>
+          <div><span>Total Completion Time</span><strong id="final-total-time">00:00</strong></div>
+        </div>
+        <div class="overlay-buttons">
+          <button id="btn-final-restart" class="btn btn-primary">RESTART GAME</button>
+          <button id="btn-final-menu" class="btn btn-secondary">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="overlay-gameover" class="game-overlay hidden">
+      <div class="overlay-card glass-panel gameover-card">
+        <div class="gameover-tag">COUNTDOWN EXPIRED</div>
+        <h2>AQUEDUCT OVERLOAD</h2>
+        <p id="gameover-reason">The timer reached zero before all particle beams and chutes stabilized.</p>
+        <div class="overlay-buttons">
+          <button id="btn-gameover-retry" class="btn btn-primary">RETRY LEVEL (R)</button>
+          <button id="btn-gameover-menu" class="btn btn-ghost">MAIN MENU (ESC)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="game.js"></script>
+</body>
+</html>
