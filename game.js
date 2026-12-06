@@ -11,6 +11,7 @@
   const STORAGE_KEY = 'hydra_collimator_g0691_v1';
 
   // ==================== UTILITY MATH ====================
+  
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const dist = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
   const degToRad = (d) => (d * Math.PI) / 180;
